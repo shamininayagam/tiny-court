@@ -61,6 +61,7 @@ class _TinyCourtAppState extends ConsumerState<TinyCourtApp> {
       debugShowCheckedModeBanner: false,
       darkTheme: getTheme(isDarkMode: true),
       theme: getTheme(),
+      themeMode: ThemeMode.light,
       routerConfig: _router,
       locale: AppStringsDelegate.english,
       supportedLocales: AppStringsDelegate.appSupportedLocales,

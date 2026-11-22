@@ -111,23 +111,23 @@ ${strings.verdictShareWatermark}
     final strings = context.strings;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF1E1424), // Celebratory dark courtroom stage
+      backgroundColor: colors.bg,
       appBar: AppBar(
         title: AppText(
           strings.verdictJudgeRulingTitle,
           style: AppTextStyle.titleMedium,
-          color: Colors.white,
+          color: colors.darkBrown,
           fontWeight: FontWeight.w700,
         ),
-        backgroundColor: const Color(0xFF281C30),
+        backgroundColor: colors.bg,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.close, color: Colors.white70),
+          icon: Icon(Icons.close, color: colors.darkBrown),
           onPressed: _onReturnHome,
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.share_outlined, color: Colors.white),
+            icon: Icon(Icons.share_outlined, color: colors.darkBrown),
             onPressed: _onShare,
           ),
         ],
@@ -135,7 +135,7 @@ ${strings.verdictShareWatermark}
       body: SafeArea(
         child: _isLoading
             ? Center(
-                child: CircularProgressIndicator(color: colors.gavelGold),
+                child: CircularProgressIndicator(color: colors.burgundy),
               )
             : _errorMessage != null || _verdict == null || _courtCase == null
                 ? _VerdictErrorView(
@@ -268,37 +268,40 @@ class _CelebratoryVerdictCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface1,
         borderRadius: BorderRadius.circular(24.0),
-        boxShadow: const [
+        border: Border.all(color: colors.hairline),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x33000000),
+            color: colors.text.withValues(alpha: 0.05),
             blurRadius: 16.0,
-            offset: Offset(0, 6),
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Column(
         children: [
-          // Golden Ribbon Banner
+          // Burgundy Ribbon Banner (Design 4)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 6.0),
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
             decoration: BoxDecoration(
-              color: colors.bookmarkYellow,
+              color: colors.burgundy,
               borderRadius: BorderRadius.circular(16.0),
+              border: Border.all(color: colors.antiqueGold, width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: colors.bookmarkYellow.withValues(alpha: 0.35),
+                  color: colors.burgundy.withValues(alpha: 0.3),
                   blurRadius: 6.0,
                   offset: const Offset(0, 2),
                 ),
               ],
             ),
             child: AppText(
-              'FINAL VERDICT',
+              'THE COURT HAS DECIDED!',
               style: AppTextStyle.caption,
-              color: colors.inkBlack,
+              color: Colors.white,
               fontWeight: FontWeight.w900,
+              letterSpacing: 1.0,
             ),
           ),
           const SizedBox(height: AppSpacing.m),
@@ -306,7 +309,7 @@ class _CelebratoryVerdictCard extends StatelessWidget {
           AppText(
             courtCase.title,
             style: AppTextStyle.titleMedium,
-            color: colors.text,
+            color: colors.darkBrown,
             fontWeight: FontWeight.w800,
             align: TextAlign.center,
           ),
@@ -428,29 +431,38 @@ class _VerdictBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final strings = context.strings;
 
     return Container(
       padding: AppSpacing.screenGutter,
-      decoration: const BoxDecoration(
-        color: Color(0xFF281C30),
+      decoration: BoxDecoration(
+        color: colors.surface1,
+        border: Border(top: BorderSide(color: colors.hairline)),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            flex: 1,
-            child: AppButton(
-              label: strings.btnShare,
-              variant: AppButtonVariant.parchmentSecondary,
-              onPressed: onShare,
-            ),
+          AppButton(
+            label: strings.btnShare,
+            icon: const Icon(Icons.share, size: 18.0, color: Colors.white),
+            isFullWidth: true,
+            variant: AppButtonVariant.burgundyPrimary,
+            onPressed: onShare,
           ),
-          const SizedBox(width: AppSpacing.m),
-          Expanded(
-            flex: 2,
-            child: AppButton(
-              label: 'Woohoo!',
-              variant: AppButtonVariant.primaryGold,
+          const SizedBox(height: AppSpacing.s),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              icon: Icon(Icons.home_outlined, size: 18.0, color: colors.darkBrown),
+              label: Text('Back to Home', style: TextStyle(color: colors.darkBrown, fontWeight: FontWeight.w700)),
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: colors.hairlineStrong),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24.0),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 12.0),
+              ),
               onPressed: onReturnHome,
             ),
           ),

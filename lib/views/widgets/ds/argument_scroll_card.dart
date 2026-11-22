@@ -15,12 +15,14 @@ class ArgumentScrollCard extends StatelessWidget {
     required this.plaintiffArgument,
     required this.defendantName,
     required this.defendantArgument,
+    this.showVsBadge = true,
   });
 
   final String plaintiffName;
   final String plaintiffArgument;
   final String defendantName;
   final String defendantArgument;
+  final bool showVsBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -36,23 +38,55 @@ class ArgumentScrollCard extends StatelessWidget {
             roleLabel: strings.reviewPlaintiffHeader,
             partyName: plaintiffName,
             argumentText: plaintiffArgument,
-            avatarBgColor: colors.plaintiffRose,
-            avatarIconColor: colors.plaintiffRed,
+            avatarBgColor: colors.defendantPeriwinkle,
+            avatarIconColor: colors.softBlue,
             icon: Icons.person_outline,
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s3),
-            child: Divider(
-              height: 1.0,
-              color: colors.hairline,
+          if (showVsBadge) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Divider(
+                    height: 28.0,
+                    color: colors.hairline,
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 3.0),
+                    decoration: BoxDecoration(
+                      color: colors.antiqueGold,
+                      borderRadius: BorderRadius.circular(12.0),
+                      border: Border.all(color: colors.surface1, width: 2.0),
+                    ),
+                    child: Text(
+                      'VS',
+                      style: TextStyle(
+                        color: colors.darkBrown,
+                        fontSize: 11.0,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+          ] else ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s3),
+              child: Divider(
+                height: 1.0,
+                color: colors.hairline,
+              ),
+            ),
+          ],
           _PartyDuelItem(
             roleLabel: strings.reviewDefendantHeader,
             partyName: defendantName,
             argumentText: defendantArgument,
-            avatarBgColor: colors.defendantPeriwinkle,
-            avatarIconColor: colors.defendantBlue,
+            avatarBgColor: const Color(0xFFFBF0E4),
+            avatarIconColor: colors.warmOrange,
             icon: Icons.person,
           ),
         ],

@@ -224,30 +224,75 @@ class _StepProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
+    final steps = ['Details', 'Arguments', 'Review'];
+
     return Container(
-      color: colors.surface1,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.s),
+      color: colors.bg,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.base),
       child: Row(
-        children: List.generate(3, (index) {
-          final isCompleted = index < currentStepIndex;
-          final isCurrent = index == currentStepIndex;
-
-          final Color barColor = isCurrent
-              ? colors.gavelGold
-              : isCompleted
-                  ? colors.ok
-                  : colors.hairlineStrong;
-
-          return Expanded(
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              height: 4.0,
-              decoration: BoxDecoration(
-                color: barColor,
-                borderRadius: AppRadius.pillAll,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(steps.length * 2 - 1, (index) {
+          if (index.isOdd) {
+            // Connector line
+            final stepIdx = index ~/ 2;
+            final isPassed = stepIdx < currentStepIndex;
+            return Expanded(
+              child: Container(
+                height: 2.0,
+                color: isPassed ? colors.burgundy : colors.hairlineStrong,
               ),
-            ),
-          );
+            );
+          } else {
+            // Step circle
+            final stepIdx = index ~/ 2;
+            final isCompleted = stepIdx < currentStepIndex;
+            final isCurrent = stepIdx == currentStepIndex;
+
+            final Color circleBg = isCurrent
+                ? colors.burgundy
+                : isCompleted
+                    ? colors.burgundy
+                    : colors.surface2;
+            final Color textColor = (isCurrent || isCompleted)
+                ? Colors.white
+                : colors.text3;
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 26.0,
+                  height: 26.0,
+                  decoration: BoxDecoration(
+                    color: circleBg,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isCurrent || isCompleted ? colors.burgundy : colors.hairlineStrong,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      '${stepIdx + 1}',
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: 12.0,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4.0),
+                Text(
+                  steps[stepIdx],
+                  style: TextStyle(
+                    fontSize: 11.0,
+                    fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w500,
+                    color: isCurrent ? colors.burgundy : colors.text2,
+                  ),
+                ),
+              ],
+            );
+          }
         }),
       ),
     );
@@ -280,67 +325,23 @@ class _OverviewStepView extends StatelessWidget {
   String _getCategoryEmoji(CaseCategory cat) {
     return switch (cat) {
       CaseCategory.food => '🍕',
-      CaseCategory.friendship => '📅',
-      CaseCategory.relationships => '❤️',
+      CaseCategory.friendship => '👥',
+      CaseCategory.relationships => '💖',
       CaseCategory.work => '💼',
-      CaseCategory.random => '📺',
+      CaseCategory.random => '🎲',
       _ => '⚖️',
     };
   }
 
-  void _showCategoryPicker(BuildContext context) {
-    final colors = context.colors;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: colors.surface1,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 40.0,
-                  height: 4.0,
-                  decoration: BoxDecoration(
-                    color: colors.hairlineStrong,
-                    borderRadius: BorderRadius.circular(2.0),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.m),
-                AppText(
-                  'Select Category',
-                  style: AppTextStyle.titleMedium,
-                  fontWeight: FontWeight.w800,
-                ),
-                const SizedBox(height: AppSpacing.s),
-                ...CaseCategory.values.map((cat) {
-                  final isSelected = cat == selectedCategory;
-                  return ListTile(
-                    leading: Text(_getCategoryEmoji(cat), style: const TextStyle(fontSize: 24.0)),
-                    title: AppText(
-                      cat.displayName,
-                      style: AppTextStyle.bodyMedium,
-                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                      color: isSelected ? colors.accent : colors.text,
-                    ),
-                    trailing: isSelected ? Icon(Icons.check_circle, color: colors.accent) : null,
-                    onTap: () {
-                      onCategoryChanged(cat);
-                      Navigator.of(ctx).pop();
-                    },
-                  );
-                }),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+  String _getCategoryLabel(CaseCategory cat) {
+    return switch (cat) {
+      CaseCategory.food => 'Food',
+      CaseCategory.friendship => 'Friendship',
+      CaseCategory.relationships => 'Relationships',
+      CaseCategory.work => 'Work',
+      CaseCategory.random => 'Random',
+      _ => cat.displayName,
+    };
   }
 
   @override
@@ -351,28 +352,19 @@ class _OverviewStepView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Center(
-          child: Column(
-            children: [
-              Container(
-                width: 58.0,
-                height: 58.0,
-                decoration: BoxDecoration(
-                  color: colors.accent.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.balance, size: 30.0, color: colors.accent),
-              ),
-              const SizedBox(height: AppSpacing.s),
-              AppText(
-                'Tell us about your case!',
-                style: AppTextStyle.titleMedium,
-                fontWeight: FontWeight.w800,
-              ),
-              const SizedBox(height: AppSpacing.base),
-            ],
-          ),
+        AppText(
+          "What's the dispute?",
+          style: AppTextStyle.titleLarge,
+          fontWeight: FontWeight.w900,
+          color: colors.darkBrown,
         ),
+        const SizedBox(height: 4.0),
+        AppText(
+          'Give your case a title and choose a category.',
+          style: AppTextStyle.bodyMedium,
+          color: colors.text2,
+        ),
+        const SizedBox(height: AppSpacing.base),
 
         // Case Title
         AppText(strings.wizardTitleLabel, style: AppTextStyle.label, fontWeight: FontWeight.w700),
@@ -396,39 +388,57 @@ class _OverviewStepView extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.base),
 
-        // Category Dropdown Card
+        // Category Selection 5-grid (Design 4)
         AppText(strings.wizardCategoryLabel, style: AppTextStyle.label, fontWeight: FontWeight.w700),
         const SizedBox(height: AppSpacing.s),
-        InkWell(
-          onTap: () => _showCategoryPicker(context),
-          borderRadius: BorderRadius.circular(16.0),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base, vertical: 14.0),
-            decoration: BoxDecoration(
-              color: colors.surface1,
-              borderRadius: BorderRadius.circular(16.0),
-              border: Border.all(color: colors.hairline),
-            ),
-            child: Row(
-              children: [
-                Text(_getCategoryEmoji(selectedCategory), style: const TextStyle(fontSize: 18.0)),
-                const SizedBox(width: AppSpacing.s),
-                Expanded(
-                  child: AppText(
-                    selectedCategory.displayName,
-                    style: AppTextStyle.bodyMedium,
-                    fontWeight: FontWeight.w600,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: CaseCategory.values.take(5).map((cat) {
+            final isSelected = cat == selectedCategory;
+            return Expanded(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 3.0),
+                child: InkWell(
+                  onTap: () => onCategoryChanged(cat),
+                  borderRadius: BorderRadius.circular(12.0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10.0),
+                    decoration: BoxDecoration(
+                      color: isSelected ? colors.burgundy : colors.surface1,
+                      borderRadius: BorderRadius.circular(12.0),
+                      border: Border.all(
+                        color: isSelected ? colors.burgundy : colors.hairline,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          _getCategoryEmoji(cat),
+                          style: const TextStyle(fontSize: 20.0),
+                        ),
+                        const SizedBox(height: 4.0),
+                        AppText(
+                          _getCategoryLabel(cat),
+                          style: AppTextStyle.caption,
+                          color: isSelected ? Colors.white : colors.darkBrown,
+                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                          align: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                Icon(Icons.keyboard_arrow_down, color: colors.text2),
-              ],
-            ),
-          ),
+              ),
+            );
+          }).toList(),
         ),
         const SizedBox(height: AppSpacing.base),
 
-        // Description (Optional)
-        AppText('Description (Optional)', style: AppTextStyle.label, fontWeight: FontWeight.w700),
+        // Description
+        AppText(strings.wizardContextLabel, style: AppTextStyle.label, fontWeight: FontWeight.w700),
         const SizedBox(height: AppSpacing.s),
         TextField(
           controller: contextController,
@@ -449,11 +459,12 @@ class _OverviewStepView extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.l),
 
-        // The Parties Section matching Screen 3
+        // Parties Preview (Navigate to steps)
         AppText(
           'The Parties',
           style: AppTextStyle.label,
           fontWeight: FontWeight.w800,
+          color: colors.darkBrown,
         ),
         const SizedBox(height: AppSpacing.s),
 
@@ -474,10 +485,10 @@ class _OverviewStepView extends StatelessWidget {
                   width: 44.0,
                   height: 44.0,
                   decoration: BoxDecoration(
-                    color: colors.plaintiffRose,
+                    color: colors.defendantPeriwinkle,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.person, color: Color(0xFFE05A65), size: 24.0),
+                  child: Icon(Icons.person, color: colors.softBlue, size: 24.0),
                 ),
                 const SizedBox(width: AppSpacing.m),
                 Expanded(
@@ -488,6 +499,7 @@ class _OverviewStepView extends StatelessWidget {
                         'Plaintiff',
                         style: AppTextStyle.bodyMedium,
                         fontWeight: FontWeight.w800,
+                        color: colors.darkBrown,
                       ),
                       const SizedBox(height: 2.0),
                       AppText(
@@ -521,11 +533,11 @@ class _OverviewStepView extends StatelessWidget {
                 Container(
                   width: 44.0,
                   height: 44.0,
-                  decoration: BoxDecoration(
-                    color: colors.defendantPeriwinkle,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFBF0E4),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.person, color: Color(0xFF4C6EF5), size: 24.0),
+                  child: Icon(Icons.person, color: colors.warmOrange, size: 24.0),
                 ),
                 const SizedBox(width: AppSpacing.m),
                 Expanded(
@@ -536,6 +548,7 @@ class _OverviewStepView extends StatelessWidget {
                         'Defendant',
                         style: AppTextStyle.bodyMedium,
                         fontWeight: FontWeight.w800,
+                        color: colors.darkBrown,
                       ),
                       const SizedBox(height: 2.0),
                       AppText(

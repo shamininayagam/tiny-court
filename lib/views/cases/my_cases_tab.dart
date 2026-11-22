@@ -273,12 +273,12 @@ class _StatusPillItem extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8.0),
         decoration: BoxDecoration(
-          color: isSelected ? colors.surface1 : Colors.transparent,
+          color: isSelected ? colors.burgundy : Colors.transparent,
           borderRadius: BorderRadius.circular(12.0),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: colors.text.withValues(alpha: 0.05),
+                    color: colors.burgundy.withValues(alpha: 0.25),
                     blurRadius: 4.0,
                     offset: const Offset(0, 2),
                   ),
@@ -289,7 +289,7 @@ class _StatusPillItem extends StatelessWidget {
           child: AppText(
             label,
             style: AppTextStyle.caption,
-            color: isSelected ? colors.text : colors.text2,
+            color: isSelected ? Colors.white : colors.text2,
             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
           ),
         ),
@@ -378,19 +378,21 @@ class _CaseDocketListItem extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onDelete;
 
-  IconData _getCategoryIcon(CaseCategory category) {
+  String _getCategoryEmoji(CaseCategory category) {
     return switch (category) {
-      CaseCategory.food => Icons.local_pizza_outlined,
-      CaseCategory.friendship => Icons.event_available_outlined,
-      CaseCategory.relationships => Icons.tv_outlined,
-      CaseCategory.work => Icons.coffee_outlined,
-      _ => Icons.balance,
+      CaseCategory.food => '🍕',
+      CaseCategory.friendship => '📅',
+      CaseCategory.relationships => '❤️',
+      CaseCategory.work => '💼',
+      CaseCategory.random => '🐾',
+      _ => '⚖️',
     };
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final bool isDecided = courtCase.status == CaseStatus.decided;
 
     return ParchmentCard(
       onTap: onTap,
@@ -402,12 +404,14 @@ class _CaseDocketListItem extends StatelessWidget {
             height: 44.0,
             decoration: BoxDecoration(
               color: colors.surface2,
-              borderRadius: BorderRadius.circular(14.0),
+              shape: BoxShape.circle,
+              border: Border.all(color: colors.hairline),
             ),
-            child: Icon(
-              _getCategoryIcon(courtCase.category),
-              size: 22.0,
-              color: colors.accent,
+            child: Center(
+              child: Text(
+                _getCategoryEmoji(courtCase.category),
+                style: const TextStyle(fontSize: 20.0),
+              ),
             ),
           ),
           const SizedBox(width: AppSpacing.m),
@@ -415,55 +419,52 @@ class _CaseDocketListItem extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Row(
+                  children: [
+                    AppText(
+                      courtCase.caseNumber,
+                      style: AppTextStyle.caption,
+                      color: colors.darkBrown,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 3.0),
+                      decoration: BoxDecoration(
+                        color: isDecided ? colors.mintGreen : colors.defendantPeriwinkle,
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      child: AppText(
+                        isDecided ? 'Decided' : 'Submitted',
+                        style: AppTextStyle.caption,
+                        color: isDecided ? colors.mutedGreen : colors.softBlue,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2.0),
                 AppText(
                   courtCase.title,
                   style: AppTextStyle.bodyMedium,
-                  color: colors.text,
+                  color: colors.darkBrown,
                   fontWeight: FontWeight.w700,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2.0),
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
-                      decoration: BoxDecoration(
-                        color: courtCase.status == CaseStatus.decided
-                            ? colors.mintGreen
-                            : colors.plaintiffRose,
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                      child: AppText(
-                        courtCase.status == CaseStatus.decided
-                            ? 'Not Guilty'
-                            : 'Submitted',
-                        style: AppTextStyle.caption,
-                        color: courtCase.status == CaseStatus.decided
-                            ? colors.mintGreenDark
-                            : colors.plaintiffRed,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.s),
-                    AppText(
-                      courtCase.caseNumber,
-                      style: AppTextStyle.caption,
-                      color: colors.text3,
-                    ),
-                  ],
+                AppText(
+                  '${courtCase.plaintiffName} vs ${courtCase.defendantName}',
+                  style: AppTextStyle.caption,
+                  color: colors.text2,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
-          IconButton(
-            icon: Icon(
-              Icons.delete_outline,
-              size: 20,
-              color: colors.text3,
-            ),
-            onPressed: onDelete,
-          ),
+          const SizedBox(width: AppSpacing.s),
+          Icon(Icons.chevron_right, size: 20.0, color: colors.text3),
         ],
       ),
     );
@@ -484,24 +485,32 @@ class _EmptyCasesView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.folder_open_outlined,
-              size: 56,
-              color: colors.gavelGold.withValues(alpha: 0.6),
+            const JudgeMascotView(
+              expression: JudgeExpression.reading,
+              size: 80.0,
             ),
             const SizedBox(height: AppSpacing.base),
             AppText(
               strings.historyEmptyTitle,
               style: AppTextStyle.titleMedium,
-              color: colors.text,
-              fontWeight: FontWeight.w700,
+              color: colors.darkBrown,
+              fontWeight: FontWeight.w800,
             ),
             const SizedBox(height: AppSpacing.s),
             AppText(
-              strings.historyEmptySubtitle,
+              'The court is unusually quiet! No cases have been filed yet.',
               style: AppTextStyle.bodyMedium,
               color: colors.text2,
               align: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.l),
+            AppButton(
+              label: 'File Your First Case',
+              icon: const Icon(Icons.gavel, size: 18.0, color: Colors.white),
+              variant: AppButtonVariant.burgundyPrimary,
+              onPressed: () {
+                const CreateCaseRoute().push(context);
+              },
             ),
           ],
         ),

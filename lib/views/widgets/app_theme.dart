@@ -50,27 +50,27 @@ abstract class AppTheme extends ThemeExtension<AppTheme> {
   ThemeExtension<AppTheme> lerp(ThemeExtension<AppTheme>? other, double t) =>
       this;
 
-  Color get primaryColor => const Color(0xFFF5A623);
-  Color get backgroundColor => const Color(0xFFFFFBF5);
-  Color get successColor => const Color(0xFF2ECC71);
-  Color get errorColor => const Color(0xFFE55353);
+  Color get primaryColor => const Color(0xFF702D38); // Burgundy
+  Color get backgroundColor => const Color(0xFFF7F1E5); // Warm Cream
+  Color get successColor => const Color(0xFF55745B); // Muted Green
+  Color get errorColor => const Color(0xFFB83A38); // Red
 
   AppButtonTheme get primaryButtonTheme => AppButtonTheme(
-        defaultColor: const Color(0xFF382E6B),
+        defaultColor: const Color(0xFF702D38),
         defaultTextColor: Colors.white,
-        activeColor: const Color(0xFF2E245E),
+        activeColor: const Color(0xFF5A202A),
         activeTextColor: Colors.white,
-        hoverColor: const Color(0xFF4C3F8C),
+        hoverColor: const Color(0xFF8A3A46),
         hoverTextColor: Colors.white,
       );
 
   AppButtonTheme get secondaryButtonTheme => AppButtonTheme(
-        defaultColor: const Color(0xFFF5A623),
-        defaultTextColor: const Color(0xFF28231D),
-        activeColor: const Color(0xFFD98200),
+        defaultColor: const Color(0xFFD4AE68),
+        defaultTextColor: const Color(0xFF352B29),
+        activeColor: const Color(0xFFB88E44),
         activeTextColor: Colors.white,
-        hoverColor: const Color(0xFFFFB830),
-        hoverTextColor: const Color(0xFF28231D),
+        hoverColor: const Color(0xFFE5C487),
+        hoverTextColor: const Color(0xFF352B29),
       );
 }
 

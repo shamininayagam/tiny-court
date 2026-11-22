@@ -77,7 +77,7 @@ class AppStringsEN extends AppStrings {
 
   @override
   String get btnQuickStart {
-    return "New Petty Dispute";
+    return "Start a New Case";
   }
 
   @override

@@ -1,4 +1,5 @@
 import '../../model/case.dart';
+import '../../model/enums/case_category.dart';
 import '../../model/enums/case_status.dart';
 import '../../model/verdict.dart';
 import '../../provider/app_providers.dart';
@@ -72,18 +73,25 @@ class CaseDetailsScreenState extends AppConsumerState<CaseDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final strings = context.strings;
 
     return Scaffold(
       backgroundColor: colors.bg,
       appBar: AppBar(
         title: AppText(
-          strings.caseDetailsTitle,
+          'Case File',
           style: AppTextStyle.titleMedium,
+          fontWeight: FontWeight.w800,
+          color: colors.darkBrown,
         ),
-        backgroundColor: colors.surface1,
+        backgroundColor: colors.bg,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: Icon(Icons.share_outlined, color: colors.darkBrown),
+            onPressed: _onViewFullVerdict,
+          ),
+        ],
       ),
       body: SafeArea(
         child: _isLoading
@@ -117,7 +125,6 @@ class _CaseDetailsErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final strings = context.strings;
 
     return Center(
@@ -174,6 +181,7 @@ class _CaseDetailsContentView extends StatelessWidget {
             plaintiffArgument: courtCase.plaintiffArgument,
             defendantName: courtCase.defendantName,
             defendantArgument: courtCase.defendantArgument,
+            showVsBadge: true,
           ),
           const SizedBox(height: AppSpacing.base),
           if (courtCase.status == CaseStatus.decided && verdict != null) ...[
@@ -181,9 +189,19 @@ class _CaseDetailsContentView extends StatelessWidget {
               verdict: verdict!,
               onViewFull: onViewFullVerdict,
             ),
+            const SizedBox(height: AppSpacing.base),
+            AppButton(
+              label: 'Share Verdict',
+              icon: const Icon(Icons.share, size: 18.0, color: Colors.white),
+              isFullWidth: true,
+              variant: AppButtonVariant.burgundyPrimary,
+              onPressed: onViewFullVerdict,
+            ),
           ] else ...[
             AppButton(
               label: strings.caseDetailsEnterCourt,
+              isFullWidth: true,
+              variant: AppButtonVariant.burgundyPrimary,
               onPressed: onEnterCourtroom,
             ),
           ],
@@ -199,57 +217,104 @@ class _CaseDetailsHeaderCard extends StatelessWidget {
 
   final Case courtCase;
 
-  Color _getStatusColor(BuildContext context, CaseStatus status) {
-    final colors = context.colors;
-    return switch (status) {
-      CaseStatus.decided => colors.ok,
-      CaseStatus.submitted => colors.accent,
-      _ => colors.text2,
+  String _getCategoryEmoji(CaseCategory category) {
+    return switch (category) {
+      CaseCategory.food => '🍕',
+      CaseCategory.friendship => '👥',
+      CaseCategory.relationships => '💖',
+      CaseCategory.work => '💼',
+      CaseCategory.random => '🎲',
+      _ => '⚖️',
     };
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final bool isDecided = courtCase.status == CaseStatus.decided;
 
     return ParchmentCard(
+      padding: AppSpacing.p16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              LegalBadge(
-                label: courtCase.caseNumber,
-                color: colors.info,
+              Container(
+                width: 44.0,
+                height: 44.0,
+                decoration: BoxDecoration(
+                  color: colors.surface2,
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Text(
+                    _getCategoryEmoji(courtCase.category),
+                    style: const TextStyle(fontSize: 22.0),
+                  ),
+                ),
               ),
-              Row(
-                children: [
-                  LegalBadge(
-                    label: courtCase.status.name.toUpperCase(),
-                    color: _getStatusColor(context, courtCase.status),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  LegalBadge(
-                    label: courtCase.category.name.toUpperCase(),
-                    color: colors.accent,
-                  ),
-                ],
+              const SizedBox(width: AppSpacing.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        AppText(
+                          courtCase.caseNumber,
+                          style: AppTextStyle.caption,
+                          color: colors.darkBrown,
+                          fontWeight: FontWeight.w800,
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 3.0),
+                          decoration: BoxDecoration(
+                            color: isDecided ? colors.mintGreen : colors.defendantPeriwinkle,
+                            borderRadius: BorderRadius.circular(8.0),
+                          ),
+                          child: AppText(
+                            isDecided ? 'Decided' : 'Submitted',
+                            style: AppTextStyle.caption,
+                            color: isDecided ? colors.mutedGreen : colors.softBlue,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2.0),
+                    AppText(
+                      courtCase.title,
+                      style: AppTextStyle.titleMedium,
+                      color: colors.darkBrown,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.m),
-          AppText(
-            courtCase.title,
-            style: AppTextStyle.headlineMedium,
-            color: colors.text,
+          const SizedBox(height: AppSpacing.s),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 3.0),
+            decoration: BoxDecoration(
+              color: colors.surface2,
+              borderRadius: BorderRadius.circular(6.0),
+            ),
+            child: AppText(
+              courtCase.category.displayName,
+              style: AppTextStyle.caption,
+              color: colors.text2,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           if (courtCase.description != null &&
               courtCase.description!.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.s),
             AppText(
               courtCase.description!,
-              style: AppTextStyle.caption,
+              style: AppTextStyle.bodyMedium,
               color: colors.text2,
             ),
           ],
@@ -270,37 +335,62 @@ class _DecidedVerdictPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final strings = context.strings;
 
     return ParchmentCard(
+      padding: AppSpacing.p16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.gavel_rounded, size: 20, color: colors.gavelGold),
+              Icon(Icons.gavel_rounded, size: 20, color: colors.burgundy),
               const SizedBox(width: AppSpacing.s),
               AppText(
                 strings.caseDetailsVerdictTitle,
                 style: AppTextStyle.titleMedium,
-                color: colors.gavelGold,
+                color: colors.burgundy,
+                fontWeight: FontWeight.w800,
               ),
             ],
+          ),
+          const SizedBox(height: AppSpacing.s),
+          Center(
+            child: VerdictStamp(
+              verdictType: verdict.verdictType,
+              isAnimated: false,
+            ),
           ),
           const SizedBox(height: AppSpacing.s),
           AppText(
             verdict.judgeStatement,
             style: AppTextStyle.bodyMedium,
-            color: colors.text,
+            color: colors.darkBrown,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
+            italic: true,
           ),
-          const SizedBox(height: AppSpacing.m),
-          AppButton(
-            label: strings.caseDetailsViewVerdict,
-            variant: AppButtonVariant.parchmentSecondary,
-            onPressed: onViewFull,
+          const SizedBox(height: AppSpacing.s),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.s),
+            decoration: BoxDecoration(
+              color: colors.surface2,
+              borderRadius: BorderRadius.circular(8.0),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.gavel, size: 16.0, color: colors.antiqueGold),
+                const SizedBox(width: 8.0),
+                Expanded(
+                  child: AppText(
+                    verdict.punishment,
+                    style: AppTextStyle.caption,
+                    color: colors.darkBrown,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
