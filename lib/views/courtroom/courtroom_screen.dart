@@ -92,6 +92,25 @@ class CourtroomScreenState extends AppConsumerState<CourtroomScreen>
           onPressed: _onClose,
         ),
         actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+              decoration: BoxDecoration(
+                color: colors.antiqueGold,
+                borderRadius: BorderRadius.circular(12.0),
+              ),
+              child: Text(
+                'IN SESSION',
+                style: TextStyle(
+                  color: colors.darkBrown,
+                  fontSize: 10.0,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ),
+          ),
           if (state != null &&
               state.currentStage != CourtroomStage.verdictReveal &&
               state.currentStage != CourtroomStage.adjourned)

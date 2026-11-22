@@ -155,6 +155,8 @@ class _ReviewContentView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return Column(
       children: [
         Expanded(
@@ -170,6 +172,43 @@ class _ReviewContentView extends StatelessWidget {
                   plaintiffArgument: courtCase.plaintiffArgument,
                   defendantName: courtCase.defendantName,
                   defendantArgument: courtCase.defendantArgument,
+                  showVsBadge: true,
+                ),
+                const SizedBox(height: AppSpacing.base),
+
+                // Edit Actions (Design 4)
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.edit_outlined, size: 16.0),
+                        label: const Text('Edit Case'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: colors.darkBrown,
+                          side: BorderSide(color: colors.hairlineStrong),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.0),
+                          ),
+                        ),
+                        onPressed: onBack,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.s),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.rate_review_outlined, size: 16.0),
+                        label: const Text('Edit Arguments'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: colors.darkBrown,
+                          side: BorderSide(color: colors.hairlineStrong),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.0),
+                          ),
+                        ),
+                        onPressed: onBack,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.base),
                 const _LegalDisclaimerCard(),
@@ -180,7 +219,6 @@ class _ReviewContentView extends StatelessWidget {
         ),
         _ReviewBottomBar(
           onEnterCourtroom: onEnterCourtroom,
-          onBack: onBack,
         ),
       ],
     );
@@ -309,11 +347,9 @@ class _LegalDisclaimerCard extends StatelessWidget {
 class _ReviewBottomBar extends StatelessWidget {
   const _ReviewBottomBar({
     required this.onEnterCourtroom,
-    required this.onBack,
   });
 
   final VoidCallback onEnterCourtroom;
-  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -331,21 +367,17 @@ class _ReviewBottomBar extends StatelessWidget {
         children: [
           AppButton(
             label: strings.btnStartTrial,
+            icon: const Icon(Icons.gavel, size: 20.0, color: Colors.white),
             isFullWidth: true,
-            variant: AppButtonVariant.royalIndigo,
+            variant: AppButtonVariant.burgundyPrimary,
             onPressed: onEnterCourtroom,
           ),
-          const SizedBox(height: AppSpacing.s),
-          InkWell(
-            onTap: onBack,
-            child: Padding(
-              padding: const EdgeInsets.all(4.0),
-              child: AppText(
-                'Edit',
-                style: AppTextStyle.label,
-                color: colors.text2,
-              ),
-            ),
+          const SizedBox(height: 6.0),
+          AppText(
+            'Once submitted, the judge will take over.',
+            style: AppTextStyle.caption,
+            color: colors.text3,
+            align: TextAlign.center,
           ),
         ],
       ),

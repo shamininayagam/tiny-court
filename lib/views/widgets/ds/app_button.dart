@@ -9,6 +9,7 @@ import 'app_text.dart';
 enum AppButtonVariant {
   primaryGold,
   royalIndigo,
+  burgundyPrimary,
   parchmentSecondary,
   dangerRed,
   ghost,
@@ -39,9 +40,11 @@ class AppButton extends StatelessWidget {
     final bool isEnabled = onPressed != null && !isLoading;
 
     final Color backgroundColor = switch (variant) {
-      AppButtonVariant.royalIndigo => isEnabled
-          ? colors.royalIndigo
-          : colors.royalIndigo.withValues(alpha: 0.4),
+      AppButtonVariant.royalIndigo ||
+      AppButtonVariant.burgundyPrimary =>
+        isEnabled
+            ? colors.burgundy
+            : colors.burgundy.withValues(alpha: 0.4),
       AppButtonVariant.primaryGold => isEnabled
           ? colors.honeyGold
           : colors.honeyGold.withValues(alpha: 0.4),
@@ -55,7 +58,9 @@ class AppButton extends StatelessWidget {
     };
 
     final Color foregroundColor = switch (variant) {
-      AppButtonVariant.royalIndigo => Colors.white,
+      AppButtonVariant.royalIndigo ||
+      AppButtonVariant.burgundyPrimary =>
+        Colors.white,
       AppButtonVariant.primaryGold => colors.inkBlack,
       AppButtonVariant.parchmentSecondary => colors.text,
       AppButtonVariant.dangerRed => Colors.white,
@@ -72,15 +77,17 @@ class AppButton extends StatelessWidget {
 
     final BorderRadius borderRadius = switch (variant) {
       AppButtonVariant.royalIndigo ||
+      AppButtonVariant.burgundyPrimary ||
       AppButtonVariant.primaryGold =>
         AppRadius.pillAll,
       _ => AppRadius.mdAll,
     };
 
     final List<BoxShadow>? shadows = switch (variant) {
-      AppButtonVariant.royalIndigo when isEnabled => [
+      AppButtonVariant.royalIndigo ||
+      AppButtonVariant.burgundyPrimary when isEnabled => [
           BoxShadow(
-            color: colors.royalIndigo.withValues(alpha: 0.25),
+            color: colors.burgundy.withValues(alpha: 0.25),
             blurRadius: 10.0,
             offset: const Offset(0, 4),
           ),
