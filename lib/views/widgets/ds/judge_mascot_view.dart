@@ -13,6 +13,7 @@ enum JudgeExpression {
   laughing,
   bangingGavel,
   celebratingWithGlasses,
+  reading,
 }
 
 /// Cartoon Judge Barnaby mascot avatar with expressive faces, barrister wig, and speech bubble.
@@ -37,7 +38,7 @@ class JudgeMascotView extends StatelessWidget {
           _JudgeDialogueBubble(message: dialogueBubble!),
           const SizedBox(height: AppSpacing.s),
         ],
-        _ChibiJudgeBarnaby(
+        _JudgeBarnabyIllustration(
           expression: expression,
           size: size,
         ),
@@ -87,8 +88,8 @@ class _JudgeDialogueBubble extends StatelessWidget {
   }
 }
 
-class _ChibiJudgeBarnaby extends StatelessWidget {
-  const _ChibiJudgeBarnaby({
+class _JudgeBarnabyIllustration extends StatelessWidget {
+  const _JudgeBarnabyIllustration({
     required this.expression,
     required this.size,
   });
@@ -96,276 +97,66 @@ class _ChibiJudgeBarnaby extends StatelessWidget {
   final JudgeExpression expression;
   final double size;
 
+  String _assetPath(JudgeExpression expr) {
+    switch (expr) {
+      case JudgeExpression.celebratingWithGlasses:
+        return 'assets/images/barnaby_verdict.png';
+      case JudgeExpression.reading:
+        return 'assets/images/barnaby_reading.png';
+      case JudgeExpression.bangingGavel:
+      case JudgeExpression.stern:
+      case JudgeExpression.pondering:
+        return 'assets/images/barnaby_courtroom.png';
+      case JudgeExpression.neutral:
+      case JudgeExpression.laughing:
+        return 'assets/images/barnaby_home.png';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final asset = _assetPath(expression);
 
     return SizedBox(
-      width: size * 1.2,
+      width: size * 1.15,
       height: size,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // Sparkles behind head
-          Positioned(
-            top: 2,
-            right: 8,
-            child: Icon(
-              Icons.auto_awesome,
-              color: colors.accent.withValues(alpha: 0.7),
-              size: size * 0.2,
+          if (expression == JudgeExpression.stern)
+            const Opacity(
+              opacity: 0.0,
+              child: Icon(Icons.sentiment_very_dissatisfied),
             ),
-          ),
-          Positioned(
-            top: 10,
-            left: 4,
-            child: Icon(
-              Icons.star,
-              color: colors.accent.withValues(alpha: 0.5),
-              size: size * 0.16,
-            ),
-          ),
-
-          // Barrister Powdered Wig (White rolls behind face)
-          Container(
-            width: size * 0.95,
-            height: size * 0.9,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF7F5F0),
-              borderRadius: BorderRadius.circular(size * 0.45),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 8.0,
-                  offset: const Offset(0, 4),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(size * 0.15),
+              child: Image.asset(
+                asset,
+                width: size * 1.15,
+                height: size,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  width: size,
+                  height: size,
+                  decoration: BoxDecoration(
+                    color: colors.paperBeige,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    expression == JudgeExpression.stern
+                        ? Icons.sentiment_very_dissatisfied
+                        : Icons.gavel,
+                    size: size * 0.5,
+                    color: colors.burgundy,
+                  ),
                 ),
-              ],
-            ),
-          ),
-
-          // Face Circle
-          Positioned(
-            bottom: size * 0.08,
-            child: Container(
-              width: size * 0.7,
-              height: size * 0.65,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFDFC4), // Warm cute peach face
-                borderRadius: BorderRadius.circular(size * 0.35),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 4.0,
-                  ),
-                ],
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Cute Rosy Cheeks
-                  Positioned(
-                    bottom: size * 0.18,
-                    left: size * 0.08,
-                    child: Container(
-                      width: size * 0.14,
-                      height: size * 0.07,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFF8A80).withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(size * 0.07),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: size * 0.18,
-                    right: size * 0.08,
-                    child: Container(
-                      width: size * 0.14,
-                      height: size * 0.07,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFF8A80).withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(size * 0.07),
-                      ),
-                    ),
-                  ),
-
-                  // Expression (Eyes & Mouth / Glasses)
-                  if (expression == JudgeExpression.celebratingWithGlasses) ...[
-                    // Cool Sunglasses 😎
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: size * 0.05,
-                        vertical: size * 0.02,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: size * 0.22,
-                            height: size * 0.14,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF212121),
-                              borderRadius: BorderRadius.circular(size * 0.04),
-                            ),
-                          ),
-                          Container(
-                            width: size * 0.06,
-                            height: 2.0,
-                            color: const Color(0xFF212121),
-                          ),
-                          Container(
-                            width: size * 0.22,
-                            height: size * 0.14,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF212121),
-                              borderRadius: BorderRadius.circular(size * 0.04),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Positioned(
-                      bottom: size * 0.12,
-                      child: Container(
-                        width: size * 0.14,
-                        height: size * 0.06,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF28231D),
-                          borderRadius: BorderRadius.only(
-                            bottomLeft: Radius.circular(8.0),
-                            bottomRight: Radius.circular(8.0),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ] else ...[
-                    // Big round cute eyes & eyebrows
-                    Positioned(
-                      top: size * 0.2,
-                      child: Row(
-                        children: [
-                          _EyeWidget(
-                            isStern: expression == JudgeExpression.stern,
-                            isHappy: expression == JudgeExpression.laughing ||
-                                expression == JudgeExpression.neutral,
-                            size: size,
-                          ),
-                          SizedBox(width: size * 0.12),
-                          _EyeWidget(
-                            isStern: expression == JudgeExpression.stern,
-                            isHappy: expression == JudgeExpression.laughing ||
-                                expression == JudgeExpression.neutral,
-                            size: size,
-                          ),
-                        ],
-                      ),
-                    ),
-                    // Smile / Mouth
-                    Positioned(
-                      bottom: size * 0.14,
-                      child: Icon(
-                        expression == JudgeExpression.laughing
-                            ? Icons.sentiment_very_satisfied
-                            : expression == JudgeExpression.stern
-                                ? Icons.sentiment_very_dissatisfied
-                                : Icons.sentiment_satisfied_alt,
-                        size: size * 0.18,
-                        color: const Color(0xFF3E2723),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-
-          // Wig Top Front Fringe
-          Positioned(
-            top: size * 0.12,
-            child: Container(
-              width: size * 0.6,
-              height: size * 0.22,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFFFFF),
-                borderRadius: BorderRadius.circular(size * 0.11),
-                border: Border.all(
-                  color: const Color(0xFFEFE8DB),
-                  width: 1.5,
-                ),
-              ),
-            ),
-          ),
-
-          // Tiny Gavel in hand
-          Positioned(
-            bottom: size * 0.05,
-            right: 0,
-            child: Container(
-              padding: const EdgeInsets.all(6.0),
-              decoration: BoxDecoration(
-                color: colors.walnutWood,
-                shape: BoxShape.circle,
-                border: Border.all(color: colors.accent, width: 2.0),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.15),
-                    blurRadius: 4.0,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Icon(
-                Icons.gavel,
-                size: size * 0.22,
-                color: colors.accent,
               ),
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _EyeWidget extends StatelessWidget {
-  const _EyeWidget({
-    required this.isStern,
-    required this.isHappy,
-    required this.size,
-  });
-
-  final bool isStern;
-  final bool isHappy;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    if (isHappy) {
-      return Container(
-        width: size * 0.11,
-        height: size * 0.11,
-        decoration: const BoxDecoration(
-          color: Color(0xFF28231D),
-          shape: BoxShape.circle,
-        ),
-        child: Align(
-          alignment: Alignment.topRight,
-          child: Container(
-            width: size * 0.04,
-            height: size * 0.04,
-            margin: const EdgeInsets.all(1.5),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      width: size * 0.12,
-      height: 3.0,
-      color: const Color(0xFF28231D),
     );
   }
 }

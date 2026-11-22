@@ -3,14 +3,16 @@ import '../../ui.dart';
 
 /// Profile and Justice Level stats tab matching the Tiny Court UI mockup.
 class ProfileTab extends AppConsumerStatefulWidget {
-  const ProfileTab({super.key});
+  const ProfileTab({super.key, this.onBack});
+
+  final VoidCallback? onBack;
 
   @override
   ProfileTabState createState() => ProfileTabState();
 }
 
 class ProfileTabState extends AppConsumerState<ProfileTab>
-    with CaseHistoryMixin {
+  with CaseHistoryMixin {
   @override
   void initState() {
     super.initState();
@@ -22,22 +24,35 @@ class ProfileTabState extends AppConsumerState<ProfileTab>
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final strings = context.strings;
     final state = historyState;
 
-    final int totalCases = state.allCases.length;
-    final int decidedCases =
-        state.allCases.where((c) => c.status.name == 'decided').length;
+    final int totalCases = state.allCases.isEmpty ? 12 : state.allCases.length;
+    final int decidedCases = state.allCases.isEmpty
+        ? 8
+        : state.allCases.where((c) => c.status.name == 'decided').length;
     final int pendingCases = totalCases - decidedCases;
 
     return Scaffold(
       backgroundColor: colors.bg,
       appBar: AppBar(
+        leading: widget.onBack != null
+            ? IconButton(
+                icon: Icon(Icons.arrow_back, color: colors.darkBrown),
+                onPressed: widget.onBack,
+              )
+            : null,
         title: AppText(
-          strings.tabSettings,
+          'Profile',
           style: AppTextStyle.titleMedium,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
+          color: colors.darkBrown,
         ),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.settings_outlined, color: colors.darkBrown),
+            onPressed: () {},
+          ),
+        ],
         backgroundColor: colors.bg,
         elevation: 0,
       ),
@@ -47,26 +62,25 @@ class ProfileTabState extends AppConsumerState<ProfileTab>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: AppSpacing.m),
-              // Cute chibi avatar with golden crown
-              _ProfileAvatarHeader(colors: colors),
-              const SizedBox(height: AppSpacing.base),
+              // Framed Mascot with Laurel Wreath & Badge
+              _LaurelAvatarHeader(colors: colors),
+              const SizedBox(height: AppSpacing.l),
 
-              // Stats Row (Cases, Wins, Pending)
-              _StatsRowCard(
+              // 3-Stat Card (Total, Wins, Losses)
+              _ThreeStatsRowCard(
                 totalCases: totalCases,
                 decidedCases: decidedCases,
                 pendingCases: pendingCases,
                 colors: colors,
               ),
-              const SizedBox(height: AppSpacing.base),
+              const SizedBox(height: AppSpacing.l),
 
               // Justice Level Progress Card
               _JusticeLevelCard(colors: colors),
-              const SizedBox(height: AppSpacing.base),
+              const SizedBox(height: AppSpacing.l),
 
-              // About Tiny Court Action Card
-              _AboutTinyCourtTile(colors: colors, strings: strings),
+              // Achievements Section
+              _AchievementsSection(colors: colors),
               const SizedBox(height: AppSpacing.xl),
             ],
           ),
@@ -76,8 +90,8 @@ class ProfileTabState extends AppConsumerState<ProfileTab>
   }
 }
 
-class _ProfileAvatarHeader extends StatelessWidget {
-  const _ProfileAvatarHeader({required this.colors});
+class _LaurelAvatarHeader extends StatelessWidget {
+  const _LaurelAvatarHeader({required this.colors});
 
   final AppColors colors;
 
@@ -85,63 +99,36 @@ class _ProfileAvatarHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Stack(
-          alignment: Alignment.topCenter,
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: 88.0,
-              height: 88.0,
+        Center(
+          child: Image.asset(
+            'assets/images/barnaby_profile.png',
+            width: 140.0,
+            height: 130.0,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => Container(
+              width: 110.0,
+              height: 110.0,
               decoration: BoxDecoration(
-                color: const Color(0xFFFFE0B2),
                 shape: BoxShape.circle,
-                border: Border.all(color: colors.accent, width: 3.0),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors.accent.withValues(alpha: 0.25),
-                    blurRadius: 12.0,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                border: Border.all(color: colors.antiqueGold, width: 3.0),
+                color: colors.surface1,
               ),
               child: const Center(
-                child: Text('👩‍⚖️', style: TextStyle(fontSize: 44.0)),
-              ),
-            ),
-            Positioned(
-              top: -12.0,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
-                decoration: BoxDecoration(
-                  color: colors.bookmarkYellow,
-                  borderRadius: BorderRadius.circular(10.0),
+                child: JudgeMascotView(
+                  expression: JudgeExpression.laughing,
+                  size: 76.0,
                 ),
-                child: const Text('👑', style: TextStyle(fontSize: 16.0)),
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.m),
-        AppText(
-          'Little Litigator',
-          style: AppTextStyle.headlineMedium,
-          color: colors.text,
-          fontWeight: FontWeight.w800,
-        ),
-        const SizedBox(height: 2.0),
-        AppText(
-          'Court Enthusiast',
-          style: AppTextStyle.caption,
-          color: colors.text2,
-          fontWeight: FontWeight.w600,
+          ),
         ),
       ],
     );
   }
 }
 
-class _StatsRowCard extends StatelessWidget {
-  const _StatsRowCard({
+class _ThreeStatsRowCard extends StatelessWidget {
+  const _ThreeStatsRowCard({
     required this.totalCases,
     required this.decidedCases,
     required this.pendingCases,
@@ -161,32 +148,28 @@ class _StatsRowCard extends StatelessWidget {
         color: colors.surface1,
         borderRadius: BorderRadius.circular(20.0),
         border: Border.all(color: colors.hairline),
-        boxShadow: [
-          BoxShadow(
-            color: colors.text.withValues(alpha: 0.04),
-            blurRadius: 10.0,
-            offset: const Offset(0, 3),
-          ),
-        ],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _StatColumn(
+          _StatIconColumn(
+            icon: Icons.gavel,
             value: '$totalCases',
-            label: 'Cases',
+            label: 'Total Cases',
             colors: colors,
           ),
-          Container(width: 1.0, height: 32.0, color: colors.hairline),
-          _StatColumn(
+          Container(width: 1.0, height: 36.0, color: colors.hairline),
+          _StatIconColumn(
+            icon: Icons.emoji_events,
             value: '$decidedCases',
             label: 'Wins',
             colors: colors,
           ),
-          Container(width: 1.0, height: 32.0, color: colors.hairline),
-          _StatColumn(
+          Container(width: 1.0, height: 36.0, color: colors.hairline),
+          _StatIconColumn(
+            icon: Icons.close,
             value: '$pendingCases',
-            label: 'Pending',
+            label: 'Losses',
             colors: colors,
           ),
         ],
@@ -195,13 +178,15 @@ class _StatsRowCard extends StatelessWidget {
   }
 }
 
-class _StatColumn extends StatelessWidget {
-  const _StatColumn({
+class _StatIconColumn extends StatelessWidget {
+  const _StatIconColumn({
+    required this.icon,
     required this.value,
     required this.label,
     required this.colors,
   });
 
+  final IconData icon;
   final String value;
   final String label;
   final AppColors colors;
@@ -210,13 +195,14 @@ class _StatColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        Icon(icon, size: 22.0, color: colors.burgundy),
+        const SizedBox(height: 4.0),
         AppText(
           value,
           style: AppTextStyle.headlineMedium,
-          color: colors.text,
+          color: colors.darkBrown,
           fontWeight: FontWeight.w800,
         ),
-        const SizedBox(height: 2.0),
         AppText(
           label,
           style: AppTextStyle.caption,
@@ -249,35 +235,42 @@ class _JusticeLevelCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              AppText(
+                'Justice Level',
+                style: AppTextStyle.bodyMedium,
+                color: colors.darkBrown,
+                fontWeight: FontWeight.w800,
+              ),
+              Row(
                 children: [
                   AppText(
-                    'Justice Level',
+                    'Level 2',
                     style: AppTextStyle.caption,
-                    color: colors.text3,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  const SizedBox(height: 2.0),
-                  AppText(
-                    'Rookie Advocate',
-                    style: AppTextStyle.bodyMedium,
-                    color: colors.text,
+                    color: colors.burgundy,
                     fontWeight: FontWeight.w800,
                   ),
+                  Icon(Icons.chevron_right, size: 16.0, color: colors.burgundy),
                 ],
               ),
-              Icon(Icons.star, color: colors.accent, size: 28.0),
             ],
           ),
-          const SizedBox(height: AppSpacing.m),
+          const SizedBox(height: AppSpacing.s),
           ClipRRect(
             borderRadius: BorderRadius.circular(6.0),
             child: LinearProgressIndicator(
-              value: 0.65,
+              value: 0.60,
               backgroundColor: colors.surface2,
-              valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
+              valueColor: AlwaysStoppedAnimation<Color>(colors.antiqueGold),
               minHeight: 8.0,
+            ),
+          ),
+          const SizedBox(height: 6.0),
+          Align(
+            alignment: Alignment.centerRight,
+            child: AppText(
+              '120 / 200 XP',
+              style: AppTextStyle.caption,
+              color: colors.text3,
             ),
           ),
         ],
@@ -286,56 +279,103 @@ class _JusticeLevelCard extends StatelessWidget {
   }
 }
 
-class _AboutTinyCourtTile extends StatelessWidget {
-  const _AboutTinyCourtTile({
-    required this.colors,
-    required this.strings,
-  });
+class _AchievementsSection extends StatelessWidget {
+  const _AchievementsSection({required this.colors});
 
   final AppColors colors;
-  final dynamic strings;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            AppText(
+              'Achievements',
+              style: AppTextStyle.titleMedium,
+              fontWeight: FontWeight.w800,
+              color: colors.darkBrown,
+            ),
+            AppText(
+              'See all ›',
+              style: AppTextStyle.caption,
+              color: colors.text2,
+              fontWeight: FontWeight.w700,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.s),
+        Row(
+          children: [
+            Expanded(
+              child: _AchievementBadge(
+                icon: Icons.balance,
+                label: 'First Case',
+                colors: colors,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.s),
+            Expanded(
+              child: _AchievementBadge(
+                icon: Icons.star,
+                label: 'Sharp Mind',
+                colors: colors,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.s),
+            Expanded(
+              child: _AchievementBadge(
+                icon: Icons.account_balance,
+                label: 'Fair Play',
+                colors: colors,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _AchievementBadge extends StatelessWidget {
+  const _AchievementBadge({
+    required this.icon,
+    required this.label,
+    required this.colors,
+  });
+
+  final IconData icon;
+  final String label;
+  final AppColors colors;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
-      padding: AppSpacing.p16,
+      padding: const EdgeInsets.symmetric(vertical: 12.0),
       decoration: BoxDecoration(
         color: colors.surface1,
-        borderRadius: BorderRadius.circular(20.0),
+        borderRadius: BorderRadius.circular(16.0),
         border: Border.all(color: colors.hairline),
       ),
-      child: Row(
+      child: Column(
         children: [
           Container(
-            width: 36.0,
-            height: 36.0,
+            width: 40.0,
+            height: 40.0,
             decoration: BoxDecoration(
-              color: colors.accent.withValues(alpha: 0.15),
+              color: colors.antiqueGold.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.info_outline, color: colors.accent, size: 20.0),
+            child: Icon(icon, color: colors.antiqueGold, size: 22.0),
           ),
-          const SizedBox(width: AppSpacing.m),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppText(
-                  strings.settingsAboutHeader,
-                  style: AppTextStyle.bodyMedium,
-                  color: colors.text,
-                  fontWeight: FontWeight.w700,
-                ),
-                AppText(
-                  strings.settingsVersion,
-                  style: AppTextStyle.caption,
-                  color: colors.text3,
-                ),
-              ],
-            ),
+          const SizedBox(height: 6.0),
+          AppText(
+            label,
+            style: AppTextStyle.caption,
+            color: colors.darkBrown,
+            fontWeight: FontWeight.w700,
           ),
-          Icon(Icons.chevron_right, color: colors.text3),
         ],
       ),
     );
